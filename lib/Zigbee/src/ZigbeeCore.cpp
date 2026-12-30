@@ -147,7 +147,8 @@ bool ZigbeeCore::zigbeeInit(esp_zb_cfg_t *zb_cfg, bool erase_nvs) {
   // Initialize Zigbee stack
   log_d("Initialize Zigbee stack");
   esp_zb_init(zb_cfg);
-
+    esp_zb_set_rx_on_when_idle(_rx_on_when_idle);
+    
   // Register all Zigbee EPs in list
   if (ep_objects.empty()) {
     log_w("No Zigbee EPs to register");
