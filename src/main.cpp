@@ -8,6 +8,16 @@
 #include "motor_ctrl.h"
 #include "button_led.h"
 
+#include <stdarg.h>
+
+extern "C" int __wrap_log_printf(const char *format, ...) {
+    va_list args;
+    va_start(args, format);
+    int ret = vprintf(format, args);
+    va_end(args);
+    return ret;
+}
+
 #define FW_VERSION             1
 #define ZB_COVER_ENDPOINT      1
 #define INTERVIEW_GRACE_MS     20000
