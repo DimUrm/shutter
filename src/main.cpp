@@ -30,6 +30,7 @@ QueueHandle_t        cmdQ        = nullptr;
 esp_pm_lock_handle_t noSleepLock = nullptr;
 bool     pmSupported   = false;
 bool     sleepBlocked  = false;
+volatile bool g_zbMaySleep = false;  // читается задачей Zigbee
 uint32_t connectedAtMs = 0;
 uint32_t lostNetAtMs   = 0;
 
@@ -42,6 +43,7 @@ static char    cmdBuf[64];
 static uint8_t cmdLen = 0;
 
 void setSleepBlocked(bool block) {
+    g_zbMaySleep = pmSupported && !block;
     if (!pmSupported || !noSleepLock || block == sleepBlocked) return;
     if (block) {
         esp_pm_lock_acquire(noSleepLock);

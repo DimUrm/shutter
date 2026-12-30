@@ -6,7 +6,7 @@ with open(".pio/build/esp32c6_blind_motor/firmware.bin", "rb") as f:
 
 total_size = 56 + 6 + len(payload)
 header = struct.pack(
-    "<IHHHHIH32sIHI",
+    "<IHHHHHIH32sIHI",
     0x0BEEF11E,               # Zigbee OTA Magic
     0x0100,                   # Header version
     56,                       # Header length

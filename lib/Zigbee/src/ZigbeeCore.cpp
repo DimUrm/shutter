@@ -7,6 +7,8 @@
 #include "Arduino.h"
 #include <set>
 
+extern volatile bool g_zbMaySleep; // Определена в src/main.cpp
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -146,9 +148,12 @@ bool ZigbeeCore::zigbeeInit(esp_zb_cfg_t *zb_cfg, bool erase_nvs) {
 
   // Initialize Zigbee stack
   log_d("Initialize Zigbee stack");
+  if (!_rx_on_when_idle) {
+    esp_zb_sleep_enable(true);
+  }
   esp_zb_init(zb_cfg);
     esp_zb_set_rx_on_when_idle(_rx_on_when_idle);
-    
+
   // Register all Zigbee EPs in list
   if (ep_objects.empty()) {
     log_w("No Zigbee EPs to register");
@@ -442,6 +447,11 @@ void esp_zb_app_signal_handler(esp_zb_app_signal_t *signal_struct) {
         }
       }
       break;
+          case ESP_ZB_COMMON_SIGNAL_CAN_SLEEP:
+        if (g_zbMaySleep) {
+          esp_zb_sleep_now();
+        }
+        break;
     default: log_v("ZDO signal: %s (0x%x), status: %s", esp_zb_zdo_signal_to_string(sig_type), sig_type, esp_err_to_name(err_status)); break;
   }
 }
