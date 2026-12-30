@@ -18,3 +18,6 @@ __pycache__/
 *.bin
 *.elf
 *.ota
+.dummy/
+*.map
+sdkconfig.defaults
